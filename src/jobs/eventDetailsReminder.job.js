@@ -2,7 +2,7 @@ require('dotenv').config();
 const moment = require('moment-timezone');
 const {
   getAllUsers,
-  getBirthdaysForDate,
+  getBirthdaysForReminder,
   hasReminderBeenSentToday,
   logReminderSent
 } = require('../../db.js');
@@ -59,7 +59,9 @@ async function sendDayBeforeReminders() {
         const tomorrowDay = tomorrow.date();
         const tomorrowMonth = monthNames[tomorrow.month()];
 
-        const events = await getBirthdaysForDate(phone, tomorrowDay, tomorrowMonth);
+        // Exclude events the user saved today (in their timezone): they just
+        // added tomorrow's event, so a "coming up" reminder is redundant.
+        const events = await getBirthdaysForReminder(phone, tomorrowDay, tomorrowMonth, userTimezone, todayDate);
         if (events.length === 0) {
           continue;
         }
